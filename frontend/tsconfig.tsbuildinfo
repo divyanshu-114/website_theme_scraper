@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/api/client.ts","./src/components/coloreditor.tsx","./src/components/componentpreview.tsx","./src/components/typographyeditor.tsx","./src/components/urlinput.tsx","./src/pages/dashboard.tsx","./src/store/tokenstore.ts"],"version":"5.9.3"}

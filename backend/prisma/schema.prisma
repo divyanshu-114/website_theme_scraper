@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model ScrapedSite {
+  id                String   @id @default(cuid())
+  url               String
+  rawHtml           String?
+  timestamp         DateTime @default(now())
+  extractionStatus  String   @default("pending")
+  designTokens      DesignToken[]
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([url])
+}
+
+model DesignToken {
+  id              String   @id @default(cuid())
+  siteId          String
+  site            ScrapedSite @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  
+  colors          Json     @default("{}")
+  typography      Json     @default("{}")
+  spacing         Json     @default("{}")
+  
+  lockedTokens    LockedToken[]
+  versionHistory  VersionHistory[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([siteId])
+}
+
+model LockedToken {
+  id              String   @id @default(cuid())
+  tokenId         String
+  token           DesignToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  
+  lockedFields    String[] @default([])
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tokenId])
+  @@index([tokenId])
+}
+
+model VersionHistory {
+  id              String   @id @default(cuid())
+  tokenId         String
+  token           DesignToken @relation(fields: [tokenId], references: [id], onDelete: Cascade)
+  
+  beforeState     Json
+  afterState      Json
+  changeType      String   @default("update")
+  changedAt       DateTime @default(now())
+
+  @@index([tokenId])
+}

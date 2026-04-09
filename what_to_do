@@ -1,0 +1,386 @@
+# STYLESYNC - Full Stack Vibe Coder Intern Assessment
+
+## 📋 PROJECT OVERVIEW
+
+**STYLESYNC** is a web-based design system extraction tool. Users paste any website URL, and your app automatically:
+1. **Scrapes** the website
+2. **Extracts** design tokens (colors, typography, spacing)
+3. **Visualizes** a professional dashboard
+4. **Edits** tokens with real-time preview
+5. **Locks** and versions tokens
+6. **Exports** as CSS/JSON/Tailwind config
+
+---
+
+## 🎯 CORE WORKFLOW (User Journey)
+
+```
+Step 1: USER INPUTS URL
+        ↓
+Step 2: SCRAPER EXTRACTS DATA
+        • Fetches HTML/CSS
+        • Downloads images
+        • Parses DOM structure
+        ↓
+Step 3: ANALYZER EXTRACTS TOKENS
+        • Dominant colors from images
+        • Font families & sizes
+        • Padding/margin scales
+        ↓
+Step 4: DISPLAY DASHBOARD
+        • Shows extracted tokens
+        • Interactive color picker
+        • Typography editor
+        • Spacing visualizer
+        ↓
+Step 5: PREVIEW GRID UPDATES LIVE
+        • Buttons
+        • Input fields
+        • Cards
+        • Type specimens
+        ↓
+Step 6: USER ACTIONS
+        • Lock specific tokens (prevent re-scraping override)
+        • Edit tokens manually
+        • View version history
+        • Export tokens
+```
+
+---
+
+## ✨ FEATURES REQUIRED
+
+### **FRONTEND FEATURES**
+- [x] URL Input Form with validation
+- [x] Loading states (elegant skeleton screens)
+- [x] Color Editor Panel
+  - Interactive color picker (hex/RGB)
+  - Real-time updates to CSS variables
+  - Display extracted colors
+- [x] Typography Editor
+  - Edit font family, size, weight, line-height
+  - Live text specimens
+  - Font family selector
+- [x] Spacing Visualizer
+  - Drag-to-adjust handles
+  - Base unit scaling (4px, 8px, 16px)
+  - Visual feedback
+- [x] Component Preview Grid
+  - Primary/Secondary/Ghost buttons
+  - Input fields (default, focus, error states)
+  - Cards with shadow & radius variations
+  - Type scale specimens (H1, H2, H3, Body, Caption)
+  - All components use CSS custom properties (--color-primary, --spacing-md, etc.)
+- [x] Lock/Unlock UI
+  - Toggle button with satisfying animation
+  - Padlock icon morphing
+  - Prevent locked tokens from being overwritten
+- [x] Version History
+  - Display all changes (before/after states)
+  - Timestamps for each change
+  - Ability to view past versions
+- [x] Export Functionality
+  - Export as CSS variables
+  - Export as JSON tokens
+  - Export as Tailwind config
+- [x] Error Handling UI
+  - Beautiful error states for:
+    - Invalid URLs
+    - CORS failures
+    - Timeouts
+    - Failed scrapes
+  - Helpful suggestions for user actions
+
+### **BACKEND FEATURES**
+- [x] Web Scraping Engine
+  - Use Puppeteer to scrape websites
+  - Extract CSS computed styles
+  - Handle SSR (Server-Side Rendering)
+  - Handle SPAs (Single Page Apps)
+  - Handle static HTML
+  - Graceful fallbacks for blocked requests
+  - Timeout handling
+- [x] Image Analysis Service
+  - Extract dominant colors using node-vibrant
+  - Generate color palettes (primary, secondary, accent, neutral)
+- [x] Token Extraction Service
+  - Analyze typography (fonts, sizes, weights)
+  - Extract spacing patterns
+  - Normalize tokens into consistent format
+- [x] Token CRUD API
+  - GET /api/tokens - Fetch tokens
+  - POST /api/tokens - Create tokens
+  - PUT /api/tokens/:id - Update token
+  - DELETE /api/tokens/:id - Delete token
+- [x] Scraping API
+  - POST /api/scrape - Scrape a URL
+  - GET /api/scrape/:id - Get scrape result
+  - Handle async scraping with job tracking
+- [x] Conflict Resolution
+  - Merge newly scraped tokens with locked tokens
+  - Prevent locked tokens from being overwritten
+- [x] Version History API
+  - POST /api/versions - Create version snapshot
+  - GET /api/versions - List all versions
+  - GET /api/versions/:id - Get specific version
+  - Audit log of all changes
+
+### **DATABASE FEATURES**
+- [x] PostgreSQL (Neon) database
+- [x] Schema:
+  ```
+  scraped_sites
+  - id (UUID primary key)
+  - url (text)
+  - raw_html (text, optional)
+  - timestamp (datetime)
+  - extraction_status (enum: pending, success, failed)
+  
+  design_tokens
+  - id (UUID primary key)
+  - site_id (foreign key to scraped_sites)
+  - colors (JSONB: { primary: '#1a1a1a', secondary: '#fff', ... })
+  - typography (JSONB: { headingFont: 'Inter', bodyFont: 'Poppins', ... })
+  - spacing (JSONB: { unit: 4, scale: [0, 1, 2, 3, 4, 8, ...] })
+  - created_at (datetime)
+  - updated_at (datetime)
+  
+  locked_tokens
+  - id (UUID primary key)
+  - token_id (foreign key to design_tokens)
+  - locked_fields (array of field names to lock)
+  - created_at (datetime)
+  
+  version_history
+  - id (UUID primary key)
+  - token_id (foreign key to design_tokens)
+  - before_state (JSONB)
+  - after_state (JSONB)
+  - change_type (enum: create, update, delete, lock)
+  - changed_at (datetime)
+  ```
+
+---
+
+## 🛠️ TECH STACK (Final)
+
+| Layer | Technology | Purpose |
+|-------|-----------|---------|
+| **Frontend Framework** | React 18 + TypeScript | Component-based UI, type safety |
+| **Styling** | Tailwind CSS | Rapid UI development, responsive design |
+| **UI Components** | shadcn/ui | Pre-built accessible components |
+| **State Management** | Zustand | Simple, performant state for tokens |
+| **Color Picker** | react-colorful | Interactive hex/RGB picker |
+| **HTTP Client** | axios | API calls |
+| **Build Tool** | Vite | Fast build, hot module replacement |
+| **Backend Framework** | Node.js + Express | REST API server |
+| **Scraping** | Puppeteer | Headless browser automation |
+| **Color Analysis** | sharp + node-vibrant | Extract dominant colors |
+| **Database** | PostgreSQL (Neon) | JSONB support for flexible schema |
+| **ORM** | Prisma | Type-safe database queries |
+| **Environment** | dotenv | Manage environment variables |
+| **Hosting - Frontend** | Vercel | Deploy React app |
+| **Hosting - Backend** | Railway | Deploy Node.js server |
+| **Deployment DB** | Neon PostgreSQL | Cloud database (you'll provide link) |
+
+---
+
+## 📁 PROJECT STRUCTURE
+
+```
+stylesync/
+├── frontend/                 # React app
+│   ├── public/
+│   ├── src/
+│   │   ├── components/
+│   │   │   ├── URLInput.tsx
+│   │   │   ├── ColorEditor.tsx
+│   │   │   ├── TypographyEditor.tsx
+│   │   │   ├── SpacingVisualizer.tsx
+│   │   │   ├── ComponentPreview.tsx
+│   │   │   ├── VersionHistory.tsx
+│   │   │   └── ExportPanel.tsx
+│   │   ├── pages/
+│   │   │   └── Dashboard.tsx
+│   │   ├── hooks/
+│   │   │   ├── useTokens.ts
+│   │   │   └── useScraping.ts
+│   │   ├── store/
+│   │   │   └── tokenStore.ts (Zustand)
+│   │   ├── api/
+│   │   │   └── client.ts
+│   │   ├── types/
+│   │   │   └── index.ts
+│   │   └── App.tsx
+│   ├── package.json
+│   ├── tailwind.config.js
+│   ├── vite.config.ts
+│   └── .env.example
+│
+├── backend/                  # Node.js API
+│   ├── src/
+│   │   ├── routes/
+│   │   │   ├── scrape.ts
+│   │   │   ├── tokens.ts
+│   │   │   └── versions.ts
+│   │   ├── services/
+│   │   │   ├── scraper.ts
+│   │   │   ├── analyzer.ts
+│   │   │   ├── tokenExtractor.ts
+│   │   │   └── conflictResolver.ts
+│   │   ├── middleware/
+│   │   │   └── errorHandler.ts
+│   │   ├── prisma/
+│   │   │   └── schema.prisma
+│   │   └── server.ts
+│   ├── package.json
+│   ├── .env.example
+│   ├── docker-compose.yml
+│   └── README.md
+│
+├── .gitignore
+└── README.md (main)
+```
+
+---
+
+## 🚀 DEVELOPMENT STEPS
+
+### **PHASE 1: SETUP (Day 1 Morning)**
+- [ ] Initialize Git repo
+- [ ] Create frontend folder (React + Vite + TypeScript)
+- [ ] Create backend folder (Node + Express + TypeScript)
+- [ ] Setup Prisma with Neon PostgreSQL
+- [ ] Create database schema
+- [ ] Setup environment variables
+
+### **PHASE 2: BACKEND SCRAPING (Day 1 Afternoon)**
+- [ ] Create Puppeteer scraper service
+- [ ] Extract CSS styles from website
+- [ ] Extract images from website
+- [ ] Implement color analysis (node-vibrant)
+- [ ] Implement token extraction logic
+- [ ] Create /api/scrape endpoint
+- [ ] Test scraper with 3+ websites
+
+### **PHASE 3: BACKEND API (Day 1 Evening)**
+- [ ] Create /api/tokens CRUD endpoints
+- [ ] Create /api/versions endpoints
+- [ ] Implement conflict resolution logic
+- [ ] Add error handling middleware
+- [ ] Test all endpoints with Postman/Thunder Client
+
+### **PHASE 4: FRONTEND UI (Day 2 Morning)**
+- [ ] Setup React project structure
+- [ ] Create URL input component
+- [ ] Create color editor component
+- [ ] Create typography editor component
+- [ ] Create spacing visualizer component
+- [ ] Setup Zustand store for token state
+
+### **PHASE 5: FRONTEND PREVIEW (Day 2 Afternoon)**
+- [ ] Create component preview grid (buttons, cards, inputs, text)
+- [ ] Connect components to CSS variables
+- [ ] Implement real-time updates (<100ms)
+- [ ] Create lock/unlock UI
+- [ ] Create version history UI
+- [ ] Create export panel
+
+### **PHASE 6: INTEGRATION (Day 2 Evening)**
+- [ ] Connect frontend to backend API
+- [ ] Implement loading states
+- [ ] Implement error states
+- [ ] Test full workflow end-to-end
+
+### **PHASE 7: POLISH & DEPLOYMENT (Day 3)**
+- [ ] Add beautiful animations & micro-interactions
+- [ ] Test with 3+ different websites
+- [ ] Deploy frontend to Vercel
+- [ ] Deploy backend to Railway
+- [ ] Create comprehensive README.md
+- [ ] Record 2-3 minute demo video
+- [ ] Test everything on live URLs
+
+---
+
+## 📊 WHAT MAKES IT "GOOD"
+
+### **Functionality** (Core Requirements)
+- ✅ Scraper works on various websites (corporate, creative, e-commerce)
+- ✅ Tokens extracted accurately
+- ✅ Real-time preview updates work
+- ✅ Lock/version features work
+- ✅ Export works
+- ✅ Error handling is graceful
+
+### **UI/UX Design** (Explicitly Evaluated)
+- ✅ Dashboard looks professional (Figma-like)
+- ✅ Color picker feels intuitive
+- ✅ Preview grid is beautiful and cohesive
+- ✅ Animations are smooth and satisfying
+- ✅ Error states are helpful and friendly
+- ✅ Loading states are elegant (not generic spinners)
+- ✅ Visual hierarchy is clear
+- ✅ Responsive on desktop (tablet/mobile optional)
+
+---
+
+## 📦 DELIVERABLES CHECKLIST
+
+Before submitting on April 10 @ 2:00 PM IST:
+
+- [ ] **GitHub Repository** (Public)
+  - [ ] Source code for frontend + backend
+  - [ ] Comprehensive README.md
+  - [ ] Setup instructions
+  - [ ] Database schema files
+  - [ ] .env.example files
+  
+- [ ] **Database Setup**
+  - [ ] Neon PostgreSQL link provided
+  - [ ] Prisma migrations ready
+  - [ ] Schema documented
+  
+- [ ] **Deployment**
+  - [ ] Frontend deployed on Vercel (live link)
+  - [ ] Backend deployed on Railway (live link)
+  - [ ] Both links working and accessible
+  
+- [ ] **Demo Video** (2-3 minutes)
+  - [ ] Screen recording (MP4 or similar)
+  - [ ] Shows full workflow: URL → Scrape → Extract → Edit → Preview → Export
+  - [ ] Shows 3+ different websites being processed
+  - [ ] Shows lock/version features
+  - [ ] Shows component preview grid updating in real-time
+  - [ ] No voiceover needed, just visual demo
+  
+- [ ] **Screenshots**
+  - [ ] 3+ screenshots showing different extracted style guides
+  - [ ] One corporate site example
+  - [ ] One creative/portfolio site example
+  - [ ] One e-commerce site example
+  - [ ] Include UI screenshots showing the dashboard
+
+- [ ] **Email Submission**
+  - [ ] File: `Full Stack Vibe Coder Intern_[Your_Name]_April2026`
+  - [ ] To: `career@purplemerit.com`
+  - [ ] Subject: `Full Stack Vibe Coder Intern Assessment Submission - [Your Name]`
+  - [ ] Include GitHub link, deployed links, video, and screenshots
+
+---
+
+## ⏰ DEADLINE: April 10, 2026 @ 2:00 PM IST
+
+**NO EXTENSIONS GRANTED - This is critical!**
+
+---
+
+## 🎬 NEXT STEPS
+
+1. Send me your **Neon PostgreSQL connection link**
+2. I'll create the project structure
+3. We'll start with backend scraper
+4. Then build the frontend
+5. Finally deploy everything
+
+**Ready?** Send the Neon DB link and let's start! 🚀
